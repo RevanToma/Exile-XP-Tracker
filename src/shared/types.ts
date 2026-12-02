@@ -6,6 +6,7 @@ export const MAX_CAMPAIGN_LEVEL = 65;
 export type TrackingMode = 'searching' | 'connected' | 'missing' | 'error' | 'demo';
 export type LevelDirection = 'underleveled' | 'overleveled' | 'matched';
 export type ValueSource = 'log' | 'manual';
+export type TimerStatus = 'idle' | 'running' | 'paused';
 
 export interface OverlayBounds {
   x: number;
@@ -17,6 +18,9 @@ export interface OverlayBounds {
 export interface KeyboardShortcuts {
   toggleClickThrough: string;
   openSettings: string;
+  startTimer: string;
+  pauseTimer: string;
+  resetTimer: string;
 }
 
 export interface TrackerSettings {
@@ -74,10 +78,17 @@ export interface TrackerState {
   xp: XpEstimate | null;
 }
 
+export interface TimerState {
+  status: TimerStatus;
+  elapsedMs: number;
+  updatedAt: number;
+}
+
 export interface AppSnapshot {
   settings: TrackerSettings;
   state: TrackerState;
   tracking: TrackingStatus;
+  timer: TimerState;
 }
 
 export interface SelectLogResult {
@@ -91,6 +102,8 @@ export interface WindowApi {
   selectClientLog(): Promise<SelectLogResult>;
   resetOverlayPosition(): Promise<AppSnapshot>;
   toggleClickThrough(): Promise<AppSnapshot>;
+  toggleTimer(): Promise<AppSnapshot>;
+  resetTimer(): Promise<AppSnapshot>;
   openSettings(): void;
   closeSettings(): void;
   quitApplication(): void;

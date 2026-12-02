@@ -28,6 +28,9 @@ export const DEFAULT_SETTINGS: TrackerSettings = {
   keyboardShortcuts: {
     toggleClickThrough: 'CommandOrControl+Shift+X',
     openSettings: 'CommandOrControl+Shift+O',
+    startTimer: 'Num1',
+    pauseTimer: 'Num2',
+    resetTimer: 'Num3',
   },
   debugMode: false,
   demoMode: false,
@@ -100,15 +103,37 @@ function mergeShortcuts(
     patch?.openSettings === undefined
       ? current.openSettings
       : requireString(patch.openSettings, 'Open settings shortcut', 64);
+  const startTimer =
+    patch?.startTimer === undefined
+      ? current.startTimer
+      : requireString(patch.startTimer, 'Start timer shortcut', 64);
+  const pauseTimer =
+    patch?.pauseTimer === undefined
+      ? current.pauseTimer
+      : requireString(patch.pauseTimer, 'Pause timer shortcut', 64);
+  const resetTimer =
+    patch?.resetTimer === undefined
+      ? current.resetTimer
+      : requireString(patch.resetTimer, 'Reset timer shortcut', 64);
+  const merged: KeyboardShortcuts = {
+    toggleClickThrough,
+    openSettings,
+    startTimer,
+    pauseTimer,
+    resetTimer,
+  };
 
-  if (!toggleClickThrough || !openSettings) {
+  if (Object.values(merged).some((shortcut) => !shortcut)) {
     throw new RangeError('Keyboard shortcuts cannot be empty.');
   }
-  if (toggleClickThrough === openSettings) {
+  if (
+    new Set(Object.values(merged).map((shortcut) => shortcut.toLowerCase())).size !==
+    Object.values(merged).length
+  ) {
     throw new RangeError('Keyboard shortcuts must be different.');
   }
 
-  return { toggleClickThrough, openSettings };
+  return merged;
 }
 
 function validateBounds(value: unknown): OverlayBounds | null {

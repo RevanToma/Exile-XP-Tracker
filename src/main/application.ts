@@ -111,6 +111,14 @@ export class ExileXpApplication {
       IPC_CHANNELS.toggleClickThrough,
       (): Promise<AppSnapshot> => this.toggleClickThrough(),
     );
+    ipcMain.handle(
+      IPC_CHANNELS.toggleTimer,
+      (): AppSnapshot => this.trackerService.toggleTimer(),
+    );
+    ipcMain.handle(
+      IPC_CHANNELS.resetTimer,
+      (): AppSnapshot => this.trackerService.resetTimer(),
+    );
     ipcMain.on(IPC_CHANNELS.openSettings, () => {
       this.runSafely(this.showSettings());
     });
@@ -144,6 +152,15 @@ export class ExileXpApplication {
     this.shortcutManager.apply(settings.keyboardShortcuts, {
       toggleClickThrough: () => this.runSafely(this.toggleClickThrough()),
       openSettings: () => this.runSafely(this.showSettings()),
+      startTimer: () => {
+        this.trackerService.startTimer();
+      },
+      pauseTimer: () => {
+        this.trackerService.pauseTimer();
+      },
+      resetTimer: () => {
+        this.trackerService.resetTimer();
+      },
     });
   }
 

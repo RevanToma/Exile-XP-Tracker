@@ -4,6 +4,9 @@ import type { KeyboardShortcuts } from '@shared/types';
 export interface ShortcutActions {
   toggleClickThrough(): void;
   openSettings(): void;
+  startTimer(): void;
+  pauseTimer(): void;
+  resetTimer(): void;
 }
 
 export class ShortcutManager {
@@ -13,7 +16,10 @@ export class ShortcutManager {
   apply(shortcuts: KeyboardShortcuts, actions: ShortcutActions): void {
     if (
       this.registered?.toggleClickThrough === shortcuts.toggleClickThrough &&
-      this.registered?.openSettings === shortcuts.openSettings
+      this.registered?.openSettings === shortcuts.openSettings &&
+      this.registered?.startTimer === shortcuts.startTimer &&
+      this.registered?.pauseTimer === shortcuts.pauseTimer &&
+      this.registered?.resetTimer === shortcuts.resetTimer
     ) {
       return;
     }
@@ -45,18 +51,20 @@ export class ShortcutManager {
     shortcuts: KeyboardShortcuts,
     actions: ShortcutActions,
   ): void {
-    if (
-      !globalShortcut.register(shortcuts.toggleClickThrough, actions.toggleClickThrough)
-    ) {
-      throw new Error(
-        `The shortcut "${shortcuts.toggleClickThrough}" could not be registered. It may already be in use.`,
-      );
-    }
+    const bindings: Array<[string, () => void]> = [
+      [shortcuts.toggleClickThrough, actions.toggleClickThrough],
+      [shortcuts.openSettings, actions.openSettings],
+      [shortcuts.startTimer, actions.startTimer],
+      [shortcuts.pauseTimer, actions.pauseTimer],
+      [shortcuts.resetTimer, actions.resetTimer],
+    ];
 
-    if (!globalShortcut.register(shortcuts.openSettings, actions.openSettings)) {
-      throw new Error(
-        `The shortcut "${shortcuts.openSettings}" could not be registered. It may already be in use.`,
-      );
+    for (const [accelerator, action] of bindings) {
+      if (!globalShortcut.register(accelerator, action)) {
+        throw new Error(
+          `The shortcut "${accelerator}" could not be registered. It may already be in use.`,
+        );
+      }
     }
   }
 }

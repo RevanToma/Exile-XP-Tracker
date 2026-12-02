@@ -18,6 +18,7 @@ the game's `Client.txt` log and does not use a backend or require an account.
 - Compact transparent, frameless, always-on-top overlay
 - Compact mode showing only XP penalty, XP received, and Settings
 - One-line Great XP-area hint only in recommended campaign farming zones
+- Built-in LiveSplit-style session timer with start/pause/resume/reset controls
 - Draggable/resizable overlay with persisted bounds, opacity, and scale
 - Click-through mode and configurable global shortcuts
 - Separate shadcn-style settings window
@@ -99,15 +100,22 @@ Manual levels are explicit overrides. Clear either override to return that value
 to automatic log tracking. Calculated XP values are hidden until both character
 and zone levels are known.
 
-Compact overlay mode is enabled by default and uses a small 300×96 window. Turn
+Compact overlay mode is enabled by default and uses a small 300×124 window. Turn
 it off in Settings to restore the detailed area and level view. Both modes remain
 draggable and resizable. When the current area is one of the curated Great XP
 zones, a single line appears below the XP values with the recommended level or
 the relevant farming tip. The line stays hidden in every other area.
 
+The slim timer row uses a play/pause button and reset button. Starting after a
+pause resumes the same session time, and reset returns the timer to zero and
+stops it. Timer state is kept in the Electron main process for the life of the
+app and resets when the app exits; no LiveSplit process or plugin is required.
+
 The tray menu, the overlay gear, and the `CommandOrControl+Shift+O` shortcut open
 Settings. `CommandOrControl+Shift+X` toggles click-through mode by default. Both
-shortcuts are editable in Settings.
+shortcuts are editable in Settings. The timer uses separate global shortcuts:
+`Num1` starts it, `Num2` pauses it, and `Num3` resets it. All three keypad binds
+are editable in Settings.
 
 ## XP estimate
 

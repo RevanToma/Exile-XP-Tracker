@@ -2,6 +2,7 @@ import { findClientLogPath } from '@main/log/client-log-path';
 import { parseLogLine } from '@main/log/log-parser';
 import { LogWatcher } from '@main/log/log-watcher';
 import type { SettingsStore } from '@main/settings/settings-store';
+import { TimerService } from '@main/services/timer-service';
 import type {
   AppSnapshot,
   TrackerSettings,
@@ -22,6 +23,7 @@ const DEMO_LOG_LINES = [
 type SnapshotListener = (snapshot: AppSnapshot) => void;
 
 export class TrackerService {
+  private readonly timerService: TimerService;
   private watcher: LogWatcher | null = null;
   private demoTimer: NodeJS.Timeout | null = null;
   private demoIndex = 0;
@@ -43,7 +45,9 @@ export class TrackerService {
   constructor(
     private readonly settingsStore: SettingsStore,
     private readonly onSnapshot: SnapshotListener,
-  ) {}
+  ) {
+    this.timerService = new TimerService(() => this.publish());
+  }
 
   async initialize(): Promise<void> {
     const settings = this.settingsStore.get();
@@ -104,6 +108,7 @@ export class TrackerService {
     return {
       settings,
       tracking: structuredClone(this.status),
+      timer: this.timerService.getState(),
       state: {
         characterLevel,
         characterLevelSource,
@@ -126,6 +131,27 @@ export class TrackerService {
     this.watcher?.stop();
     this.watcher = null;
     this.stopDemoMode();
+    this.timerService.shutdown();
+  }
+
+  toggleTimer(): AppSnapshot {
+    this.timerService.toggle();
+    return this.getSnapshot();
+  }
+
+  startTimer(): AppSnapshot {
+    this.timerService.start();
+    return this.getSnapshot();
+  }
+
+  pauseTimer(): AppSnapshot {
+    this.timerService.pause();
+    return this.getSnapshot();
+  }
+
+  resetTimer(): AppSnapshot {
+    this.timerService.reset();
+    return this.getSnapshot();
   }
 
   private async restartTracking(settings: TrackerSettings): Promise<void> {

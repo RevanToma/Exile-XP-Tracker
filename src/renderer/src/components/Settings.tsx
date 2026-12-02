@@ -346,7 +346,7 @@ function SettingsForm({
             <ToggleRow
               id="compact-mode"
               label="Compact overlay"
-              description="Show only XP penalty, XP received, and the settings button in a small draggable rectangle."
+              description="Show XP values, the session timer, and the settings button in a small draggable rectangle."
               checked={draft.compactMode}
               onCheckedChange={(checked) => change('compactMode', checked)}
               icon={<Minimize2 size={17} />}
@@ -408,8 +408,9 @@ function SettingsForm({
             </CardTitle>
             <CardDescription>
               Use Electron accelerator syntax, such as
-              CommandOrControl+Shift+X. Shortcuts are only registered for this
-              app; no keys are sent to the game.
+              CommandOrControl+Shift+X or Num1 for keypad 1. Num1, Num2, and
+              Num3 start, pause, and reset the timer by default. Shortcuts are
+              only registered for this app; no keys are sent to the game.
             </CardDescription>
           </CardHeader>
           <CardContent className="two-column-fields">
@@ -435,6 +436,45 @@ function SettingsForm({
                   change('keyboardShortcuts', {
                     ...draft.keyboardShortcuts,
                     openSettings: event.currentTarget.value,
+                  })
+                }
+              />
+            </div>
+            <div className="field">
+              <Label htmlFor="timer-start-shortcut">Start timer</Label>
+              <Input
+                id="timer-start-shortcut"
+                value={draft.keyboardShortcuts.startTimer}
+                onChange={(event) =>
+                  change('keyboardShortcuts', {
+                    ...draft.keyboardShortcuts,
+                    startTimer: event.currentTarget.value,
+                  })
+                }
+              />
+            </div>
+            <div className="field">
+              <Label htmlFor="timer-pause-shortcut">Pause timer</Label>
+              <Input
+                id="timer-pause-shortcut"
+                value={draft.keyboardShortcuts.pauseTimer}
+                onChange={(event) =>
+                  change('keyboardShortcuts', {
+                    ...draft.keyboardShortcuts,
+                    pauseTimer: event.currentTarget.value,
+                  })
+                }
+              />
+            </div>
+            <div className="field">
+              <Label htmlFor="timer-reset-shortcut">Reset timer</Label>
+              <Input
+                id="timer-reset-shortcut"
+                value={draft.keyboardShortcuts.resetTimer}
+                onChange={(event) =>
+                  change('keyboardShortcuts', {
+                    ...draft.keyboardShortcuts,
+                    resetTimer: event.currentTarget.value,
                   })
                 }
               />

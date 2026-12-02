@@ -28,23 +28,55 @@ export interface WindowManagerCallbacks {
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 const preloadPath = join(currentDirectory, '../preload/index.cjs');
 const rendererPath = join(currentDirectory, '../renderer/index.html');
-const COMPACT_SIZE = { width: 300, height: 96 };
-const DETAILED_SIZE = { width: 360, height: 292 };
-const COMPACT_MIN_SIZE = { width: 240, height: 80 };
-const COMPACT_MAX_SIZE = { width: 420, height: 128 };
-const DETAILED_MIN_SIZE = { width: 280, height: 180 };
+const COMPACT_SIZE = { width: 300, height: 124 };
+const DETAILED_SIZE = { width: 360, height: 326 };
+const COMPACT_MIN_SIZE = { width: 240, height: 105 };
+const COMPACT_MAX_SIZE = { width: 420, height: 160 };
+const DETAILED_MIN_SIZE = { width: 280, height: 210 };
 
 function trayIcon(): Electron.NativeImage {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-      <rect width="32" height="32" rx="7" fill="#11100d"/>
-      <path d="M16 4 28 11 24 25 16 29 8 25 4 11Z" fill="#191610" stroke="#c59b52" stroke-width="2"/>
-      <path d="m11 10 5 4 5-4 3 12H8Z" fill="none" stroke="#d6ad61" stroke-width="2"/>
-    </svg>`;
+  const size = 32;
+  const bitmap = Buffer.alloc(size * size * 4);
+  const setPixel = (
+    x: number,
+    y: number,
+    blue: number,
+    green: number,
+    red: number,
+    alpha = 255,
+  ): void => {
+    const offset = (y * size + x) * 4;
+    bitmap[offset] = blue;
+    bitmap[offset + 1] = green;
+    bitmap[offset + 2] = red;
+    bitmap[offset + 3] = alpha;
+  };
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const distance =
+        Math.abs(x - (size - 1) / 2) + Math.abs(y - (size - 1) / 2);
+      if (distance <= 13) {
+        setPixel(x, y, 66, 171, 224);
+      }
+      if (distance <= 9) {
+        setPixel(x, y, 10, 13, 20);
+      }
+      if (
+        distance <= 8 &&
+        (Math.abs(x - y) <= 1 || Math.abs(x + y - (size - 1)) <= 1)
+      ) {
+        setPixel(x, y, 73, 185, 242);
+      }
+    }
+  }
+
   return nativeImage
-    .createFromDataURL(
-      `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`,
-    )
+    .createFromBitmap(bitmap, {
+      width: size,
+      height: size,
+      scaleFactor: 1,
+    })
     .resize({ width: 16, height: 16 });
 }
 

@@ -333,14 +333,16 @@ body[data-view='settings'] {
   display: grid;
   min-height: 100%;
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 30px;
+  grid-template-rows: minmax(48px, 1fr) 27px;
   align-items: center;
   gap: 8px;
+  row-gap: 0;
   border-radius: 10px;
   padding: 9px 8px 8px 13px;
 }
 
 .overlay-card-compact.has-area-hint {
-  grid-template-rows: minmax(48px, 1fr) 19px;
+  grid-template-rows: minmax(40px, 1fr) 25px 18px;
   row-gap: 0;
   padding-top: 6px;
   padding-bottom: 5px;
@@ -405,6 +407,72 @@ body[data-view='settings'] {
   background: rgba(194, 145, 64, 0.1);
 }
 
+.overlay-timer {
+  display: grid;
+  min-height: 30px;
+  align-items: center;
+  grid-template-columns: 1fr auto 26px 26px;
+  gap: 5px;
+  margin: 0 10px 5px;
+  border: 1px solid rgba(190, 145, 65, 0.2);
+  border-radius: 6px;
+  padding: 2px 4px 2px 8px;
+  background: rgba(7, 7, 6, 0.52);
+  -webkit-app-region: drag;
+}
+
+.overlay-timer-compact {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 25px;
+  align-self: stretch;
+  margin: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  border-radius: 0;
+  padding: 2px 0 0;
+  background: transparent;
+}
+
+.timer-label {
+  overflow: hidden;
+  color: #81786a;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.overlay-timer time {
+  color: #cdbf9e;
+  font-family: Consolas, 'Segoe UI', monospace;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+}
+
+.overlay-timer time.timer-running {
+  color: #e5c879;
+}
+
+.timer-button {
+  width: 24px;
+  height: 23px;
+  color: #ad9a77;
+}
+
+.timer-button:hover {
+  color: #edca78;
+  background: rgba(194, 145, 64, 0.1);
+}
+
+.timer-button:disabled {
+  color: #4f4b43;
+}
+
 .compact-area-hint,
 .overlay-area-hint {
   display: flex;
@@ -440,6 +508,7 @@ body[data-view='settings'] {
 }
 
 .compact-area-hint {
+  grid-row: 3;
   grid-column: 1 / -1;
   align-self: stretch;
   border-top: 1px solid rgba(204, 157, 76, 0.17);

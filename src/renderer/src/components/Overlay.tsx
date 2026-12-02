@@ -1,17 +1,22 @@
+import { useEffect, useState } from 'react';
 import {
   Activity,
   EyeOff,
   GripHorizontal,
+  Pause,
+  Play,
+  RotateCcw,
   Settings2,
   ShieldCheck,
 } from 'lucide-react';
 import type { XpEstimate } from '@shared/xp';
-import type { TrackingMode } from '@shared/types';
+import type { TimerState, TrackingMode } from '@shared/types';
 import {
   formatCampaignAreaHint,
   getCampaignAreaRecommendation,
 } from '@shared/campaign-areas';
 import { useTracker } from '@/hooks/use-tracker';
+import { formatTimerDuration } from '@shared/timer';
 import { Button } from './ui/button';
 
 function percent(value: number): string {
@@ -76,16 +81,81 @@ function openSettings(): void {
   window.exileApi.openSettings();
 }
 
+function TimerControls({
+  timer,
+  compact = false,
+}: {
+  timer: TimerState;
+  compact?: boolean;
+}): React.JSX.Element {
+  const running = timer.status === 'running';
+  const [now, setNow] = useState(() => Date.now());
+  const label =
+    timer.status === 'running'
+      ? 'Pause timer'
+      : timer.status === 'paused'
+        ? 'Resume timer'
+        : 'Start timer';
+  const elapsedMs =
+    timer.elapsedMs +
+    (running ? Math.max(0, now - timer.updatedAt) : 0);
+
+  useEffect(() => {
+    setNow(Date.now());
+    if (!running) {
+      return;
+    }
+    const interval = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(interval);
+  }, [running, timer.updatedAt]);
+
+  return (
+    <div className={`overlay-timer ${compact ? 'overlay-timer-compact' : ''}`}>
+      <span className="timer-label">Session timer</span>
+      <time
+        className={running ? 'timer-running' : ''}
+        title={label}
+        aria-label={`${formatTimerDuration(elapsedMs)}, ${timer.status}`}
+      >
+        {formatTimerDuration(elapsedMs)}
+      </time>
+      <Button
+        aria-label={label}
+        title={label}
+        variant="ghost"
+        size="icon"
+        className="timer-button no-drag"
+        onClick={() => void window.exileApi.toggleTimer()}
+      >
+        {running ? <Pause size={13} /> : <Play size={13} />}
+      </Button>
+      <Button
+        aria-label="Reset timer"
+        title="Reset timer"
+        variant="ghost"
+        size="icon"
+        className="timer-button no-drag"
+        disabled={timer.status === 'idle'}
+        onClick={() => void window.exileApi.resetTimer()}
+      >
+        <RotateCcw size={13} />
+      </Button>
+    </div>
+  );
+}
+
 function CompactOverlay({
   xp,
   characterLevel,
   zoneLevel,
   zoneName,
+  timer,
 }: {
   xp: XpEstimate | null;
   characterLevel: number | null;
   zoneLevel: number | null;
   zoneName: string | null;
+  timer: TimerState;
 }): React.JSX.Element {
   const context =
     characterLevel !== null && zoneLevel !== null
@@ -116,6 +186,7 @@ function CompactOverlay({
       >
         <Settings2 size={16} />
       </Button>
+      <TimerControls timer={timer} compact />
       {recommendation ? (
         <div
           className="compact-area-hint"
@@ -143,7 +214,7 @@ export function Overlay(): React.JSX.Element {
     );
   }
 
-  const { settings, state, tracking } = snapshot;
+  const { settings, state, tracking, timer } = snapshot;
   const scale = settings.overlayScale;
   const xp = state.xp;
   const recommendation = getCampaignAreaRecommendation(state.zoneName);
@@ -164,6 +235,7 @@ export function Overlay(): React.JSX.Element {
           characterLevel={state.characterLevel}
           zoneLevel={state.zoneLevel}
           zoneName={state.zoneName}
+          timer={timer}
         />
       </main>
     );
@@ -208,6 +280,8 @@ export function Overlay(): React.JSX.Element {
             </Button>
           </div>
         </header>
+
+        <TimerControls timer={timer} />
 
         <div className="zone-block">
           <div className="zone-copy">

@@ -15,6 +15,8 @@ const api: WindowApi = {
     ipcRenderer.invoke(IPC_CHANNELS.resetOverlayPosition),
   toggleClickThrough: () =>
     ipcRenderer.invoke(IPC_CHANNELS.toggleClickThrough),
+  toggleTimer: () => ipcRenderer.invoke(IPC_CHANNELS.toggleTimer),
+  resetTimer: () => ipcRenderer.invoke(IPC_CHANNELS.resetTimer),
   openSettings: () => ipcRenderer.send(IPC_CHANNELS.openSettings),
   closeSettings: () => ipcRenderer.send(IPC_CHANNELS.closeSettings),
   quitApplication: () => ipcRenderer.send(IPC_CHANNELS.quitApplication),
